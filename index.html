@@ -685,6 +685,8 @@ dialog{border:0;padding:0;color:inherit;max-width:none;max-height:none}dialog::b
 .sq{width:44px;height:44px;display:grid;place-items:center;border-radius:10px}.sq:hover{background:var(--floor)}
 
 .item .like{grid-column:1/-1;margin:-4px 0 0;font-size:14px;color:var(--deep);font-weight:600}
+#blur{width:min(900px,100% - 16px);max-height:calc(100% - 16px);margin:auto;border-radius:16px;background:#fff}#cv{display:block;max-width:100%;max-height:62vh;margin:auto;cursor:pointer;touch-action:manipulation}
+.ask{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ask>span{flex:1 1 190px;font-weight:600}.ask small{display:block;font-weight:400;font-size:14px;color:#50575c}.ask button{min-height:44px;padding:6px 14px;border:1px solid #8d969c;border-radius:999px;font-weight:600;background:#fff}.ask [aria-pressed=true]{background:var(--ink);color:#fff}.ask p{flex:1 1 220px;margin:0;font-size:15px}.ask p:empty{display:none}.ask .see{border-color:var(--red);color:var(--deep)}
 .kids{display:flex;gap:14px;background:#fff6dc;border:1px solid #f0cf74;border-radius:14px;padding:16px 18px;margin-top:20px;color:var(--ink)}.kids .ic{width:26px;height:26px;color:#8a5a00;margin-top:1px}.kids p{margin:0;font-size:15px}.kids b{display:block;font-size:17px}.kids span{display:block;color:#50575c;margin-top:6px}.agree{display:flex;gap:14px;align-items:flex-start;margin-top:16px;padding:6px 18px;cursor:pointer;font-weight:600}.agree input{width:26px;height:26px;flex:none;margin:0;accent-color:var(--red)}.agree small{display:block;font-size:14px;font-weight:400;color:#50575c;margin-top:2px}.kids.wide{margin-top:24px}
 #box{width:100%;height:100%;background:var(--ink);color:#fff}
 #box[open]{display:grid;grid-template-rows:minmax(0,1fr) auto}
@@ -697,15 +699,20 @@ dialog{border:0;padding:0;color:inherit;max-width:none;max-height:none}dialog::b
     <p class="mt-2 mb-4">Pick your best photos, then post. Each photo gets a ready-made caption, and you can type your own over it. Photos already on the wall are skipped.</p>
     <label class="btn red w-full" tabindex="0" id="pickL"><svg class="ic"><use href="#i-add"/></svg><span>Choose photos</span><input id="pick" type="file" accept="image/*" multiple class="sr-only" tabindex="-1"></label>
     <div id="items" class="mt-4"></div>
+    <button class="btn line w-full" id="noKids" type="button" hidden>None of these photos have children</button>
     <label class="block mt-4 font-semibold" for="album">Album</label><select id="album"></select>
     <label class="block mt-4 font-semibold" for="who">Your name</label><input type="text" id="who" maxlength="40" placeholder="So the team knows whose photo it is" autocomplete="name">
-    <div class="kids"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.500 7.500-7.700 9a1 1 0 0 1-.6 0C7.500 20.500 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.500-1.200 6.200-2.700a1.200 1.200 0 0 1 1.600 0C14.500 3.800 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4M12 16h.01"/></svg><p><b>Photos with children or minors</b>By posting photos of children or minors, you give consent for Image Davao staff to see them on this wall. You must be the parent or guardian, or have their permission. Leave out a child's full name, school and address.<span lang="ceb">Kung mag-post ka og litrato nga naay bata, naghatag ka og pagtugot nga makita kini sa mga staff sa Image Davao. Kinahanglan ikaw ang ginikanan o guardian, o gitugotan ka nila.</span></p></div>
+    <div class="kids"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.500 7.500-7.700 9a1 1 0 0 1-.6 0C7.500 20.500 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.500-1.200 6.200-2.700a1.200 1.200 0 0 1 1.600 0C14.500 3.800 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4M12 16h.01"/></svg><p><b>Photos with children or minors</b>By posting photos of children or minors, you give consent for Image Davao staff to see them on this wall. You must be the parent or guardian, or have their permission. If you answer Yes above, faces are blurred before the photo is uploaded. Leave out a child's full name, school and address.<span lang="ceb">Kung mag-post ka og litrato nga naay bata, naghatag ka og pagtugot nga makita kini sa mga staff sa Image Davao. Kinahanglan ikaw ang ginikanan o guardian, o gitugotan ka nila.</span></p></div>
     <label class="agree" for="agree"><input type="checkbox" id="agree"><span>I agree. For any child in these photos, I am the parent or guardian, or I have their permission.<small lang="ceb">Miuyon ko. Ako ang ginikanan o guardian sa bata sa litrato, o gitugotan ko nila.</small></span></label>
     <p id="msg" role="status" class="mt-4 mb-0 font-semibold" style="color:var(--deep)"></p>
     <button class="btn red w-full mt-4" id="post" disabled>Post to the wall</button>
   </div>
   <div id="done" hidden><p id="doneT" class="text-lg mt-4 mb-6"></p><button class="btn red w-full" id="doneB"><svg class="ic"><use href="#i-ref"/></svg>Refresh the wall</button></div>
 </div></dialog>
+<dialog id="blur" aria-labelledby="blurT"><div class="p-4"><h2 id="blurT" class="text-[26px] font-extrabold">Check the blur</h2>
+  <p class="mt-2 mb-4">Tap a face to blur it. Tap a blurred face to show it again, for adults only.<span lang="ceb" style="display:block;color:#50575c">Pinduta ang nawong sa bata aron ma-blur.</span></p>
+  <canvas id="cv" role="img" aria-label="Your photo with blurred faces"></canvas>
+  <div class="flex flex-wrap items-center gap-3 mt-4"><span id="blurN" role="status" class="font-semibold flex-1"></span><button class="btn line" id="small1" type="button">Smaller</button><button class="btn line" id="big1" type="button">Bigger</button><button class="btn red" id="blurOk" type="button">Done</button></div></div></dialog>
 <dialog id="box" aria-label="Photo"><div class="pic"><img id="big" alt="">
   <button class="sq" style="right:12px;top:12px" data-close aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button>
   <button class="sq" style="left:12px;top:50%" id="prev" aria-label="Previous photo"><svg class="ic"><use href="#i-l"/></svg></button>
@@ -816,15 +823,57 @@ async function take(files){busy=true;button();$('msg').textContent='Getting your
       const hash=finger(c);if([...live.map(p=>p.hash),...picks.map(p=>p.hash)].some(h=>typeof h==='string'&&near(h,hash))){twice++;continue}
       const t=el('canvas'),z=Math.min(1,640/Math.min(c.width,c.height),900/Math.max(c.width,c.height));t.width=Math.round(c.width*z);t.height=Math.round(c.height*z);t.getContext('2d').drawImage(c,0,0,t.width,t.height);
       const blob=await jpeg(c,.82),small=await jpeg(t,.76);if(!blob||!small)throw 0;
-      picks.push({key:crypto.randomUUID(),blob,small,hash,w:c.width,h:c.height,caption:ready(),auto:true,url:URL.createObjectURL(blob)});list()}catch(x){bad++}finally{URL.revokeObjectURL(u)}}
+      picks.push({key:crypto.randomUUID(),blob,small,hash,w:c.width,h:c.height,caption:ready(),auto:true,orig:blob,origSmall:small,kids:null,marks:[],url:URL.createObjectURL(blob)});list()}catch(x){bad++}finally{URL.revokeObjectURL(u)}}
   busy=false;button();$('msg').textContent=[twice&&many(twice,'double')+' skipped, already on the wall or in your list.',bad&&many(bad,'file')+' could not be opened. Try a JPG or PNG.'].filter(Boolean).join(' ')}
+/* children: every face found is blurred on this device, before anything is uploaded */
+const FACE='https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/';
+let finder,line=Promise.resolve();
+const getFinder=()=>finder||=(async()=>{await new Promise((y,n)=>{const e=el('script');e.src=FACE+'dist/face-api.js';e.integrity='sha384-M5nePoB6/w/a9JhtegEibSLGiJy/+QMZZMfvcxjWVCQW/HPwrQ7i21V/Px/8AyVA';e.crossOrigin='anonymous';e.onload=y;e.onerror=n;document.head.append(e)});
+  try{await faceapi.tf.setBackend('webgl')}catch(x){}await faceapi.tf.ready();await faceapi.nets.ssdMobilenetv1.loadFromUri(FACE+'model')})().catch(x=>{finder=null;throw x});
+async function faces(img){const W=img.naturalWidth,H=img.naturalHeight,w=W*.6,h=H*.6,found=[],keep=[];
+  // the whole photo, then four overlapping parts, so small faces at the back are found too
+  for(const[x,y,a,b]of[[0,0,W,H],[0,0,w,h],[W-w,0,w,h],[0,H-h,w,h],[W-w,H-h,w,h]]){const c=el('canvas');c.width=a;c.height=b;c.getContext('2d').drawImage(img,x,y,a,b,0,0,a,b);
+    for(const d of await faceapi.detectAllFaces(c,new faceapi.SsdMobilenetv1Options({minConfidence:.3,maxResults:80}))){const q=d.box;found.push({x:x+q.x+q.width/2,y:y+q.y+q.height/2,rx:q.width*.8,ry:q.height*.78,s:d.score})}
+    await new Promise(z=>setTimeout(z))}
+  for(const f of found.sort((a,b)=>b.s-a.s))if(!keep.some(k=>Math.hypot((k.x-f.x)/(k.rx+f.rx),(k.y-f.y)/(k.ry+f.ry))<.4))keep.push(f);
+  return keep.map(f=>({x:f.x,y:f.y,rx:f.rx,ry:f.ry,on:true}))}
+function paint(c,img,marks){const g=c.getContext('2d'),k=c.width/img.naturalWidth;g.drawImage(img,0,0,c.width,c.height);
+  for(const m of marks)if(m.on){const n=el('canvas');n.width=5;n.height=6;const q=n.getContext('2d');q.imageSmoothingQuality='high'; // the face is reduced to 5 by 6 dots, so it cannot be restored
+    const mid=el('canvas');mid.width=40;mid.height=48;mid.getContext('2d').drawImage(img,m.x-m.rx,m.y-m.ry,m.rx*2,m.ry*2,0,0,40,48);q.drawImage(mid,0,0,5,6);
+    g.save();g.beginPath();g.ellipse(m.x*k,m.y*k,m.rx*k,m.ry*k,0,0,7);g.clip();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(n,(m.x-m.rx)*k,(m.y-m.ry)*k,m.rx*2*k,m.ry*2*k);g.restore()}}
+async function bake(p){const old=p.url;if(!p.marks.some(m=>m.on)){p.blob=p.orig;p.small=p.origSmall}else{
+    const u=URL.createObjectURL(p.orig),img=await load(u),c=el('canvas'),t=el('canvas'),z=Math.min(1,640/Math.min(p.w,p.h),900/Math.max(p.w,p.h));c.width=p.w;c.height=p.h;paint(c,img,p.marks);
+    t.width=Math.round(p.w*z);t.height=Math.round(p.h*z);t.getContext('2d').drawImage(c,0,0,t.width,t.height);
+    const b=await jpeg(c,.82),q=await jpeg(t,.76);URL.revokeObjectURL(u);if(!b||!q)throw 0;p.blob=b;p.small=q}
+  p.url=URL.createObjectURL(p.blob);p.show?.();URL.revokeObjectURL(old)}
+function setKids(p,yes){if(busy||p.working)return;p.kids=yes;p.failed=false;if(!yes){p.marks=[];p.working=true;p.show();bake(p).finally(()=>{p.working=false;p.show();button()});button();return}
+  p.working=true;p.show();button();
+  line=line.then(async()=>{const u=URL.createObjectURL(p.orig);try{const img=await load(u);await getFinder();p.marks=await faces(img);await bake(p)}catch(x){p.failed=true}
+    finally{URL.revokeObjectURL(u);p.working=false;p.show();button()}})}
+function ask(p,img){const d=el('div','ask'),q=el('span','','Children in this photo? '),y=el('button','','Yes, blur faces'),n=el('button','','No children'),note=el('p'),c=el('button','see','Check the blur');q.append(el('small','','Naay bata sa litrato?'));
+  for(const b of[y,n,c])b.type='button';y.onclick=()=>setKids(p,true);n.onclick=()=>setKids(p,false);c.onclick=()=>check(p);d.append(q,y,n,note,c);
+  p.show=()=>{img.src=p.url;y.setAttribute('aria-pressed',p.kids===true);n.setAttribute('aria-pressed',p.kids===false);const k=p.marks.filter(m=>m.on).length;c.hidden=!p.kids||p.working;
+    note.textContent=p.kids!==true?'':p.working?'Finding and blurring faces…':k?many(k,'face')+' blurred. Check that no child was missed.':p.failed?'Faces could not be found automatically. Tap Check the blur, then tap each child\'s face.':'No face was found. Tap Check the blur, then tap each child\'s face.'};
+  p.show();return d}
+$('noKids').onclick=()=>picks.filter(p=>p.kids===null).forEach(p=>setKids(p,false));
+let cur,curImg,last;
+async function check(p){cur=p;last=null;const u=URL.createObjectURL(p.orig);curImg=await load(u);URL.revokeObjectURL(u);$('cv').width=p.w;$('cv').height=p.h;look();$('blur').showModal()}
+function look(){const c=$('cv'),g=c.getContext('2d');paint(c,curImg,cur.marks);g.lineWidth=Math.max(3,c.width/260);
+  for(const m of cur.marks){g.strokeStyle=m.on?'#ffc83d':'#fff';g.setLineDash(m.on?[]:[14,10]);g.beginPath();g.ellipse(m.x,m.y,m.rx,m.ry,0,0,7);g.stroke()}g.setLineDash([]);
+  $('blurN').textContent=many(cur.marks.filter(m=>m.on).length,'face')+' blurred';$('big1').disabled=$('small1').disabled=!last?.on}
+$('cv').onclick=e=>{const b=$('cv').getBoundingClientRect(),k=$('cv').width/b.width,x=(e.clientX-b.left)*k,y=(e.clientY-b.top)*k,hit=cur.marks.filter(m=>((x-m.x)/m.rx)**2+((y-m.y)/m.ry)**2<=1).sort((a,b)=>a.rx-b.rx)[0];
+  if(hit){hit.on=!hit.on;last=hit}else{const z=Math.max(cur.w,cur.h)*.045;cur.marks.push(last={x,y,rx:z,ry:z*1.2,on:true})}look()};
+for(const[i,f]of[['big1',1.25],['small1',.8]])$(i).onclick=()=>{if(last){last.rx*=f;last.ry*=f;look()}};
+$('blurOk').onclick=()=>$('blur').close();
+$('blur').addEventListener('close',()=>{const p=cur;p.working=true;p.show();button();bake(p).catch(()=>{p.marks=[];p.failed=true}).finally(()=>{p.working=false;p.show();button()})});
 let turn=Math.floor(Math.random()*8);
 const ready=()=>{const a=READY[$('album').value];return a[turn++%a.length]};
 $('album').onchange=()=>{if(busy)return;picks.forEach(p=>{if(p.auto)p.caption=ready()});list()};
 function list(){$('items').replaceChildren(...picks.map((p,i)=>{const d=el('div','item'),m=el('img'),t=el('input'),x=el('button','sq');m.src=p.url;m.alt='';
   t.type='text';t.id='cap-'+i;t.maxLength=90;t.placeholder='Write a caption';t.setAttribute('aria-label','Caption for photo '+(i+1));t.value=p.caption;t.oninput=()=>{p.caption=t.value;p.auto=false};t.onfocus=()=>{if(p.auto)t.select()};
-  x.setAttribute('aria-label','Take photo '+(i+1)+' off the list');x.innerHTML='<svg class="ic"><use href="#i-x"/></svg>';x.onclick=()=>{if(busy)return;picks.splice(picks.indexOf(p),1);list()};d.append(m,t,x);if([...live,...picks.filter(q=>q!==p)].some(q=>apart(q.hash,p.hash)<=ALIKE))d.append(el('p','like','Looks similar to another photo. Keep only the best one.'));return d}));button()}
-function button(){$('post').disabled=busy||!picks.length||!role||!$('agree').checked;$('post').textContent=!picks.length?'Post to the wall':$('agree').checked||busy?'Post '+many(picks.length,'photo'):'Tick the box to post'}
+  x.setAttribute('aria-label','Take photo '+(i+1)+' off the list');x.innerHTML='<svg class="ic"><use href="#i-x"/></svg>';x.onclick=()=>{if(busy)return;picks.splice(picks.indexOf(p),1);list()};d.append(m,t,x,ask(p,m));if([...live,...picks.filter(q=>q!==p)].some(q=>apart(q.hash,p.hash)<=ALIKE))d.append(el('p','like','Looks similar to another photo. Keep only the best one.'));return d}));button()}
+function button(){const w=!picks.length?'Post to the wall':picks.some(p=>p.kids===null)?'Answer the children question first':picks.some(p=>p.working)?'Blurring faces…':picks.some(p=>p.kids&&!p.marks.some(m=>m.on))?'Blur the child\'s face first':!$('agree').checked?'Tick the box to post':'';
+  $('noKids').hidden=picks.filter(p=>p.kids===null).length<2;$('post').disabled=busy||!!w||!role;$('post').textContent=busy||!w?'Post '+many(picks.length,'photo'):w}
 function access(){button();if(!$('add').open||busy)return;$('msg').textContent=''}
 document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{if(busy)return $('add').showModal();$('album').value=b.dataset.add||'xmas';$('form').hidden=false;$('done').hidden=true;$('agree').checked=false;$('add').showModal();access()});
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
