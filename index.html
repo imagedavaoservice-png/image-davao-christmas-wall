@@ -685,7 +685,7 @@ dialog{border:0;padding:0;color:inherit;max-width:none;max-height:none}dialog::b
 <dialog id="add" aria-labelledby="addT"><div class="p-6">
   <div class="flex items-center justify-between gap-4"><h2 id="addT" class="text-[26px] font-extrabold">Add your photos</h2><button class="sq" data-close aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div>
   <div id="form">
-    <p class="mt-2 mb-4">Pick your best photos, write a caption for each, then post. Photos already on the wall are skipped.</p>
+    <p class="mt-2 mb-4">Pick your best photos, then post. Each photo gets a ready-made caption, and you can type your own over it. Photos already on the wall are skipped.</p>
     <label class="btn red w-full" tabindex="0" id="pickL"><svg class="ic"><use href="#i-add"/></svg><span>Choose photos</span><input id="pick" type="file" accept="image/*" multiple class="sr-only" tabindex="-1"></label>
     <div id="items" class="mt-4"></div>
     <label class="block mt-4 font-semibold" for="album">Album</label><select id="album"></select>
@@ -716,6 +716,11 @@ window.WALL = {
 </script>
 <script>{
 const ALBUMS={xmas:'Christmas',ny:'New Year',dec:'Around December',party:'Office party'};
+// Ready-made captions, used until the person types their own. Add or change lines here.
+const READY={xmas:['Maayong Pasko sa tanan!','Malipayong Pasko, Image Davao!','Pasko na, lingaw na!','Kalipay sa Pasko'],
+  ny:['Malipayong Bag-ong Tuig!','Hello, 2027!','Bag-ong tuig, bag-ong paglaom','Abante ta sa 2027!'],
+  dec:['Nindot nga Disyembre','Lingaw-lingaw karong Disyembre','Disyembre memories','Usa ka adlaw sa Disyembre'],
+  party:['Image Davao Christmas party 2026','Lingaw kaayo ang Christmas party!','Usa ka team, usa ka pamilya','Kauban sa trabaho, kauban sa lingaw']};
 const SAME=15; // of 64 fingerprint bits; at or under this two photos count as doubles
 const $=i=>document.getElementById(i), el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const many=(n,w)=>n+' '+w+(n>1?'s':'');
@@ -794,10 +799,13 @@ async function take(files){busy=true;button();$('msg').textContent='Getting your
       const hash=finger(c);if([...live.map(p=>p.hash),...picks.map(p=>p.hash)].some(h=>typeof h==='string'&&near(h,hash))){twice++;continue}
       const t=el('canvas'),z=Math.min(1,640/Math.min(c.width,c.height),900/Math.max(c.width,c.height));t.width=Math.round(c.width*z);t.height=Math.round(c.height*z);t.getContext('2d').drawImage(c,0,0,t.width,t.height);
       const blob=await jpeg(c,.82),small=await jpeg(t,.76);if(!blob||!small)throw 0;
-      picks.push({key:crypto.randomUUID(),blob,small,hash,w:c.width,h:c.height,caption:'',url:URL.createObjectURL(blob)});list()}catch(x){bad++}finally{URL.revokeObjectURL(u)}}
+      picks.push({key:crypto.randomUUID(),blob,small,hash,w:c.width,h:c.height,caption:ready(),auto:true,url:URL.createObjectURL(blob)});list()}catch(x){bad++}finally{URL.revokeObjectURL(u)}}
   busy=false;button();$('msg').textContent=[twice&&many(twice,'double')+' skipped, already on the wall or in your list.',bad&&many(bad,'file')+' could not be opened. Try a JPG or PNG.'].filter(Boolean).join(' ')}
+let turn=Math.floor(Math.random()*4);
+const ready=()=>{const a=READY[$('album').value];return a[turn++%a.length]};
+$('album').onchange=()=>{if(busy)return;picks.forEach(p=>{if(p.auto)p.caption=ready()});list()};
 function list(){$('items').replaceChildren(...picks.map((p,i)=>{const d=el('div','item'),m=el('img'),t=el('input'),x=el('button','sq');m.src=p.url;m.alt='';
-  t.type='text';t.id='cap-'+i;t.maxLength=90;t.placeholder='Write a caption';t.setAttribute('aria-label','Caption for photo '+(i+1));t.value=p.caption;t.oninput=()=>p.caption=t.value;
+  t.type='text';t.id='cap-'+i;t.maxLength=90;t.placeholder='Write a caption';t.setAttribute('aria-label','Caption for photo '+(i+1));t.value=p.caption;t.oninput=()=>{p.caption=t.value;p.auto=false};t.onfocus=()=>{if(p.auto)t.select()};
   x.setAttribute('aria-label','Take photo '+(i+1)+' off the list');x.innerHTML='<svg class="ic"><use href="#i-x"/></svg>';x.onclick=()=>{if(busy)return;picks.splice(picks.indexOf(p),1);list()};d.append(m,t,x);return d}));button()}
 function button(){$('post').disabled=busy||!picks.length||!role;$('post').textContent=picks.length?'Post '+many(picks.length,'photo'):'Post to the wall'}
 function access(){button();if(!$('add').open||busy)return;$('msg').textContent=''}
