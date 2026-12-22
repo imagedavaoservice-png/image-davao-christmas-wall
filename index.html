@@ -552,7 +552,7 @@ button,input,label.btn{font:inherit}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style><style>
-.locked [data-add],.locked .call,.locked #wall{display:none!important}#login{display:none}.locked #login{display:block}
+.locked #out,.locked [data-add],.locked .call,.locked #wall{display:none!important}#login{display:none}.locked #login{display:block}
 #login{width:min(420px,100%);margin:24px auto 12px;background:#fff;border-radius:16px;padding:20px;text-align:left;position:relative;z-index:1;box-shadow:0 10px 30px rgba(23,24,26,.14)}
 #login input{width:100%;min-height:48px;border:1px solid #8d969c;border-radius:10px;padding:8px 12px;font-size:16px;background:#fff;color:var(--ink);margin:6px 0 12px}
 </style></head><body class="locked">
@@ -649,7 +649,7 @@ button,input,label.btn{font:inherit}
 .row{display:flex;gap:28px;margin-top:32px;align-items:flex-start}
 #tabs button{min-height:44px;padding:8px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.4);color:#fff;font-weight:600;transition:background .2s}#tabs button:hover{background:rgba(255,255,255,.16)}#tabs [aria-pressed=true]{background:#fff!important;color:var(--ink);border-color:#fff}
 figure{margin:0;background:#fff;color:var(--ink);padding:10px;box-shadow:0 2px 3px rgba(0,0,0,.35),0 22px 40px -8px rgba(0,0,0,.6);transition:transform .25s}figure:hover{transform:translateY(-5px)}
-figure>button{display:block;width:100%;border-radius:0;overflow:hidden;background:#dde1e4}
+figure>.drop{min-height:44px;background:#fff!important;color:var(--deep);border:1px solid #f0b9bd;font-weight:700;margin-top:6px;border-radius:8px!important}figure>button{display:block;width:100%;border-radius:0;overflow:hidden;background:#dde1e4}
 figure img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}
 .plate{padding:14px 4px 6px;overflow-wrap:anywhere}
 .plate b{font-size:17px;line-height:1.3;font-weight:650;display:block}.plate small{font-size:14px;color:#5b6368;display:block;margin-top:2px}
@@ -669,7 +669,7 @@ figure img{width:100%;height:100%;object-fit:cover;display:block;transition:tran
 
 <style>footer{background:var(--ink);color:#fff}.lane{height:8px;background:repeating-linear-gradient(90deg,#ffc83d 0 64px,transparent 64px 112px)}</style>
 <footer><div class="wrap py-12 flex flex-wrap items-end justify-between gap-6">
-  <div><h2 class="text-[32px] font-extrabold">Drive safe and Happy New Year</h2><p class="m-0 mt-2">Image Davao Motors Phil. Inc. For employees only, so please keep this link within the team.</p></div>
+  <div><h2 class="text-[32px] font-extrabold">Drive safe and Happy New Year</h2><p class="m-0 mt-2">Image Davao Motors Phil. Inc. For employees only, so please keep this link within the team.</p><button id="out" class="mt-3 underline font-semibold" style="min-height:44px">Sign out</button></div>
   <button class="btn white" data-add><svg class="ic"><use href="#i-add"/></svg>Add photos</button>
 </div><div class="lane"></div><div class="h-10"></div></footer>
 
@@ -679,6 +679,8 @@ dialog{border:0;padding:0;color:inherit;max-width:none;max-height:none}dialog::b
 #add input[type=text],#add select,#box input{width:100%;min-height:46px;border:1px solid #8d969c;border-radius:10px;padding:8px 12px;font-size:16px;background:#fff;color:var(--ink)}
 .item{display:grid;grid-template-columns:92px minmax(0,1fr) 44px;gap:12px;align-items:center;padding:12px 0;border-top:1px solid #dde1e4}.item img{width:92px;height:92px;object-fit:cover;border-radius:10px}
 .sq{width:44px;height:44px;display:grid;place-items:center;border-radius:10px}.sq:hover{background:var(--floor)}
+
+.item .like{grid-column:1/-1;margin:-4px 0 0;font-size:14px;color:var(--deep);font-weight:600}
 #box{width:100%;height:100%;background:var(--ink);color:#fff}
 #box[open]{display:grid;grid-template-rows:minmax(0,1fr) auto}
 #box .pic{position:relative;min-height:0}#box .pic img{width:100%;height:100%;object-fit:contain;display:block}
@@ -719,18 +721,22 @@ window.WALL = {
 <script>{
 const ALBUMS={xmas:'Christmas',ny:'New Year',dec:'Around December',party:'Office party'};
 // Ready-made captions, used until the person types their own. Add or change lines here.
-const READY={xmas:['Maayong Pasko sa tanan!','Malipayong Pasko, Image Davao!','Pasko na, lingaw na!','Kalipay sa Pasko'],
-  ny:['Malipayong Bag-ong Tuig!','Hello, 2027!','Bag-ong tuig, bag-ong paglaom','Abante ta sa 2027!'],
-  dec:['Nindot nga Disyembre','Lingaw-lingaw karong Disyembre','Disyembre memories','Usa ka adlaw sa Disyembre'],
-  party:['Image Davao Christmas party 2026','Lingaw kaayo ang Christmas party!','Usa ka team, usa ka pamilya','Kauban sa trabaho, kauban sa lingaw']};
+const READY={xmas:['Maayong Pasko sa tanan!','Malipayong Pasko, Image Davao!','Pasko na, lingaw na!','Kalipay sa Pasko','Pahiyom karong Pasko!','Pasko uban sa mga hinigugma','Merry Christmas, team!','Panahon sa paghinatagay'],
+  ny:['Malipayong Bag-ong Tuig!','Hello, 2027!','Bag-ong tuig, bag-ong paglaom','Abante ta sa 2027!','Happy New Year, team!','Salamat, 2026!','Andam na sa 2027','Bag-ong tuig, bag-ong biyahe'],
+  dec:['Nindot nga Disyembre','Lingaw-lingaw karong Disyembre','Disyembre memories','Usa ka adlaw sa Disyembre','Pahiyom sa Disyembre','Nindot nga panumdoman','Good vibes karong Disyembre','December with the team'],
+  party:['Image Davao Christmas party 2026','Lingaw kaayo ang Christmas party!','Usa ka team, usa ka pamilya','Kauban sa trabaho, kauban sa lingaw','Pahiyom, Image Davao!','Maayong Pasko gikan sa team','Good vibes sa Christmas party','Salamat sa usa ka nindot nga party']};
+const ALIKE=24; // up to this, two photos are flagged as look-alikes for a person to decide
 const SAME=15; // of 64 fingerprint bits; at or under this two photos count as doubles
 const $=i=>document.getElementById(i), el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const many=(n,w)=>n+' '+w+(n>1?'s':'');
 let sb=null,role='',live=[],wall=[],shown=[],tab='all',picks=[],at=0,busy=false;
 
 /* albums */
-const setWall=w=>{wall=w;shown=tab==='all'?w:w.filter(p=>p.album===tab);tabs()};
-function tabs(){$('tabs').replaceChildren(...['all',...Object.keys(ALBUMS)].map(k=>{const n=k==='all'?wall.length:wall.filter(p=>p.album===k).length,b=el('button','',(ALBUMS[k]||'All')+' '+n);
+function alike(w){const left=[...w],out=[];let set=0;while(left.length){const a=left.shift(),g=left.filter(b=>apart(a.hash,b.hash)<=ALIKE);
+  if(g.length){set++;for(const b of g)left.splice(left.indexOf(b),1);out.push(...[a,...g].map(p=>({...p,set})))}}return out}
+const setWall=w=>{wall=w;const same=role==='admin'?alike(w):[];if(tab==='same'&&!same.length)tab='all';
+  shown=tab==='all'?w:tab==='same'?same:w.filter(p=>p.album===tab);tabs(same.length)};
+function tabs(same){$('tabs').replaceChildren(...['all',...Object.keys(ALBUMS),...(same?['same']:[])].map(k=>{const n=k==='same'?same:k==='all'?wall.length:wall.filter(p=>p.album===k).length,b=el('button','',(k==='same'?'Look-alikes':ALBUMS[k]||'All')+' '+n);
   b.id='tab-'+k;b.setAttribute('aria-pressed',k===tab);b.onclick=()=>{tab=k;setWall(wall);draw(true);$('tab-'+k).focus()};return b}))}
 for(const k in ALBUMS){const o=el('option','',ALBUMS[k]);o.value=k;$('album').append(o)}
 {const d=new Date,m=d.getMonth(),n=31-d.getDate();$('left').textContent=m===11?(n?n+' ka adlaw na lang sa Disyembre':'Kataposang adlaw sa Disyembre'):'Pwede pa mo mag-post og litrato sa Bag-ong Tuig'}
@@ -757,6 +763,7 @@ function draw(force){
       const B=el('button');B.style.aspectRatio=p.w+'/'+p.h;B.setAttribute('aria-label','Open photo: '+(p.caption||'no caption'));B.onclick=()=>open(i);
       const m=el('img');m.src=p.src;m.alt=p.caption||'Christmas party photo';m.loading=i<4?'eager':'lazy';m.dataset.id=p.id;B.append(m);f.append(B);
       if(p.caption||p.by){const c=el('figcaption','plate');if(p.caption)c.append(el('b','',p.caption));if(p.by)c.append(el('small','','Posted by '+p.by));f.append(c)}
+      if(p.set&&tab==='same'){const x=el('button','drop','Remove from set '+p.set);x.onclick=async()=>{if(!x.dataset.sure){x.dataset.sure=1;x.textContent='Remove for everyone?';return}x.disabled=true;try{await drop(p)}catch(e){x.disabled=false;x.textContent='Not removed. Try again.'}};f.append(x)}
       row.append(f)}
     if(t<sum/k*.6){const s=el('div');s.style.flex=(sum/k-t)+' 1 0';row.append(s)}
     return row}));
@@ -781,9 +788,10 @@ $('ef').onsubmit=async e=>{e.preventDefault();const p=shown[at],c=$('ec').value.
   try{ok(await sb.from('photos').update({caption:c}).eq('id',p.id));
     setWall(wall.map(q=>q.id===p.id?{...q,caption:c}:q));draw(true);open(at);$('bm').textContent='Caption saved.'}
   catch(x){$('bm').textContent='The caption was not saved. Please try again.'}};
+async function drop(p){ok(await sb.from('photos').delete().eq('id',p.id));await sb.storage.from('photos').remove([p.path,p.thumb]);
+  live=live.filter(q=>q.id!==p.id);setWall(wall.filter(q=>q.id!==p.id));notice();draw(true)}
 $('del').onclick=async()=>{const p=shown[at];if($('del').textContent==='Remove photo'){$('del').textContent='Remove for everyone?';return}
-  try{ok(await sb.from('photos').delete().eq('id',p.id));await sb.storage.from('photos').remove([p.path,p.thumb]);
-    setWall(wall.filter(q=>q.id!==p.id));live=live.filter(q=>q.id!==p.id);notice();draw(true);$('box').close()}
+  try{await drop(p);$('box').close()}
   catch(x){$('bm').textContent='The photo was not removed. Please try again.'}};
 
 /* choosing photos: shrink, fingerprint, skip doubles */
@@ -792,7 +800,7 @@ function finger(img){const c=el('canvas');let w=img.naturalWidth||img.width,h=im
   c.width=9;c.height=8;const x=c.getContext('2d');x.drawImage(s,0,0,9,8);
   const d=x.getImageData(0,0,9,8).data,g=i=>d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11;let o='';
   for(let r=0;r<8;r++)for(let q=0;q<8;q++)o+=g(r*9+q)<g(r*9+q+1)?1:0;return o}
-const near=(a,b)=>{let n=0;for(let i=0;i<64;i++)n+=a[i]!==b[i];return n<=SAME};
+const apart=(a,b)=>{let n=0;for(let i=0;i<64;i++)n+=a[i]!==b[i];return n},near=(a,b)=>apart(a,b)<=SAME;
 const load=u=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=no;i.src=u});
 const jpeg=(c,q)=>new Promise(r=>c.toBlob(r,'image/jpeg',q));
 async function take(files){busy=true;button();$('msg').textContent='Getting your photos ready…';let twice=0,bad=0;
@@ -803,12 +811,12 @@ async function take(files){busy=true;button();$('msg').textContent='Getting your
       const blob=await jpeg(c,.82),small=await jpeg(t,.76);if(!blob||!small)throw 0;
       picks.push({key:crypto.randomUUID(),blob,small,hash,w:c.width,h:c.height,caption:ready(),auto:true,url:URL.createObjectURL(blob)});list()}catch(x){bad++}finally{URL.revokeObjectURL(u)}}
   busy=false;button();$('msg').textContent=[twice&&many(twice,'double')+' skipped, already on the wall or in your list.',bad&&many(bad,'file')+' could not be opened. Try a JPG or PNG.'].filter(Boolean).join(' ')}
-let turn=Math.floor(Math.random()*4);
+let turn=Math.floor(Math.random()*8);
 const ready=()=>{const a=READY[$('album').value];return a[turn++%a.length]};
 $('album').onchange=()=>{if(busy)return;picks.forEach(p=>{if(p.auto)p.caption=ready()});list()};
 function list(){$('items').replaceChildren(...picks.map((p,i)=>{const d=el('div','item'),m=el('img'),t=el('input'),x=el('button','sq');m.src=p.url;m.alt='';
   t.type='text';t.id='cap-'+i;t.maxLength=90;t.placeholder='Write a caption';t.setAttribute('aria-label','Caption for photo '+(i+1));t.value=p.caption;t.oninput=()=>{p.caption=t.value;p.auto=false};t.onfocus=()=>{if(p.auto)t.select()};
-  x.setAttribute('aria-label','Take photo '+(i+1)+' off the list');x.innerHTML='<svg class="ic"><use href="#i-x"/></svg>';x.onclick=()=>{if(busy)return;picks.splice(picks.indexOf(p),1);list()};d.append(m,t,x);return d}));button()}
+  x.setAttribute('aria-label','Take photo '+(i+1)+' off the list');x.innerHTML='<svg class="ic"><use href="#i-x"/></svg>';x.onclick=()=>{if(busy)return;picks.splice(picks.indexOf(p),1);list()};d.append(m,t,x);if([...live,...picks.filter(q=>q!==p)].some(q=>apart(q.hash,p.hash)<=ALIKE))d.append(el('p','like','Looks similar to another photo. Keep only the best one.'));return d}));button()}
 function button(){$('post').disabled=busy||!picks.length||!role;$('post').textContent=picks.length?'Post '+many(picks.length,'photo'):'Post to the wall'}
 function access(){button();if(!$('add').open||busy)return;$('msg').textContent=''}
 document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{if(busy)return $('add').showModal();$('album').value=b.dataset.add||'xmas';$('form').hidden=false;$('done').hidden=true;$('add').showModal();access()});
@@ -838,10 +846,11 @@ async function sign(paths){const now=Date.now(),need=paths.filter(p=>!(links[p]?
   if(need.length)try{localStorage.setItem('wall-links',JSON.stringify(links))}catch(x){}
   return Object.fromEntries(paths.map(p=>[p,links[p]?.u]))}
 async function fetchAll(){const rows=ok(await sb.from('photos').select('*').order('created_at',{ascending:false}).limit(1000)),m=await sign(rows.map(p=>p.thumb));
-  live=rows.map(p=>({...p,by:p.posted_by,src:m[p.thumb]||''}))}
+  live=rows.map((p,i)=>({...p,caption:p.caption||READY[p.album][(rows.length-i)%READY[p.album].length],by:p.posted_by,src:m[p.thumb]||''}))}
 async function enter(email){role=email===ADMIN?'admin':'staff';document.body.classList.remove('locked');$('pw').value='';access();
   try{await fetchAll();setWall(all());draw(true)}catch(x){$('count').textContent='The photos could not be loaded. Check your signal, then refresh the wall.'}}
 function lock(){role='';live=[];setWall([]);document.body.classList.add('locked')}
+$('out').onclick=async()=>{try{localStorage.removeItem('wall-links')}catch(x){}links={};await sb.auth.signOut({scope:'local'});lock();scrollTo(0,0)}; // local: leaves other phones signed in
 $('login').onsubmit=async e=>{e.preventDefault();const password=$('pw').value;$('enter').disabled=true;$('lm').textContent='Opening…';let r;
   try{for(const email of[STAFF,ADMIN]){r=await sb.auth.signInWithPassword({email,password});if(!r.error||r.error.status!==400)break}
     if(r.error)$('lm').textContent=r.error.status===400?'That password is not right. Please try again.':r.error.status===429?'Too many tries. Wait a few minutes, then try again.':'The wall could not be reached. Check your signal and try again.';
