@@ -710,7 +710,7 @@ dialog{border:0;padding:0;color:inherit;max-width:none;max-height:none}dialog::b
 <dialog id="add" aria-labelledby="addT"><div class="p-6">
   <div class="flex items-center justify-between gap-4"><h2 id="addT" class="text-[26px] font-extrabold">Add your photos</h2><button class="sq" data-close aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div>
   <div id="form">
-    <p class="mt-2 mb-4">Pick your best photos, then post. Each photo gets a ready-made caption, and you can type your own over it. Photos already on the wall are skipped.</p>
+    <p class="mt-2 mb-4">Pick your best photos, write a caption for each, then post. Photos already on the wall are skipped.</p>
     <label class="btn red w-full" tabindex="0" id="pickL"><svg class="ic"><use href="#i-add"/></svg><span>Choose photos</span><input id="pick" type="file" accept="image/*" multiple class="sr-only" tabindex="-1"></label>
     <div id="items" class="mt-4"></div>
     <button class="btn line w-full" id="noKids" type="button" hidden>None of these photos have children</button>
@@ -748,12 +748,13 @@ window.WALL = {
 </script>
 <script>{
 const ALBUMS={xmas:'Christmas',ny:'New Year',dec:'Around December',party:'Office party'};
-// Ready-made captions, used until the person types their own. Add or change lines here.
+// Old ready-made captions. They are no longer added, and are hidden on photos posted before the change.
 const READY={xmas:['Maayong Pasko sa tanan!','Malipayong Pasko, Image Davao!','Pasko na, lingaw na!','Kalipay sa Pasko','Pahiyom karong Pasko!','Pasko uban sa mga hinigugma','Merry Christmas, team!','Panahon sa paghinatagay'],
   ny:['Malipayong Bag-ong Tuig!','Hello, 2027!','Bag-ong tuig, bag-ong paglaom','Abante ta sa 2027!','Happy New Year, team!','Salamat, 2026!','Andam na sa 2027','Bag-ong tuig, bag-ong biyahe'],
   dec:['Nindot nga Disyembre','Lingaw-lingaw karong Disyembre','Disyembre memories','Usa ka adlaw sa Disyembre','Pahiyom sa Disyembre','Nindot nga panumdoman','Good vibes karong Disyembre','December with the team'],
   party:['Image Davao Christmas party 2026','Lingaw kaayo ang Christmas party!','Usa ka team, usa ka pamilya','Kauban sa trabaho, kauban sa lingaw','Pahiyom, Image Davao!','Maayong Pasko gikan sa team','Good vibes sa Christmas party','Salamat sa usa ka nindot nga party']};
 const ALIKE=24; // up to this, two photos are flagged as look-alikes for a person to decide
+const OLD=new Date('2026-12-23T14:00:00+08:00');
 const SAME=15; // of 64 fingerprint bits; at or under this two photos count as doubles
 const $=i=>document.getElementById(i), el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const many=(n,w)=>n+' '+w+(n>1?'s':'');
@@ -882,7 +883,7 @@ async function take(files){busy=true;button();$('msg').textContent='Getting your
       const hash=finger(c);if([...live.map(p=>p.hash),...picks.map(p=>p.hash)].some(h=>typeof h==='string'&&near(h,hash))){twice++;continue}
       const t=el('canvas'),z=Math.min(1,640/Math.min(c.width,c.height),900/Math.max(c.width,c.height));t.width=Math.round(c.width*z);t.height=Math.round(c.height*z);t.getContext('2d').drawImage(c,0,0,t.width,t.height);
       const blob=await jpeg(c,.82),small=await jpeg(t,.76);if(!blob||!small)throw 0;
-      picks.push({key:crypto.randomUUID(),blob,small,hash,w:c.width,h:c.height,caption:ready(),auto:true,orig:blob,origSmall:small,kids:null,marks:[],url:URL.createObjectURL(blob)});list()}catch(x){bad++}finally{URL.revokeObjectURL(u)}}
+      picks.push({key:crypto.randomUUID(),blob,small,hash,w:c.width,h:c.height,caption:'',orig:blob,origSmall:small,kids:null,marks:[],url:URL.createObjectURL(blob)});list()}catch(x){bad++}finally{URL.revokeObjectURL(u)}}
   busy=false;button();$('msg').textContent=[twice&&many(twice,'double')+' skipped, already on the wall or in your list.',bad&&many(bad,'file')+' could not be opened. Try a JPG or PNG.'].filter(Boolean).join(' ')}
 /* children: every face found is blurred on this device, before anything is uploaded */
 const FACE='https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/';
@@ -925,11 +926,8 @@ $('cv').onclick=e=>{const b=$('cv').getBoundingClientRect(),k=$('cv').width/b.wi
 for(const[i,f]of[['big1',1.25],['small1',.8]])$(i).onclick=()=>{if(last){last.rx*=f;last.ry*=f;look()}};
 $('blurOk').onclick=()=>$('blur').close();
 $('blur').addEventListener('close',()=>{const p=cur;p.working=true;p.show();button();bake(p).catch(()=>{p.marks=[];p.failed=true}).finally(()=>{p.working=false;p.show();button()})});
-let turn=Math.floor(Math.random()*8);
-const ready=()=>{const a=READY[$('album').value];return a[turn++%a.length]};
-$('album').onchange=()=>{if(busy)return;picks.forEach(p=>{if(p.auto)p.caption=ready()});list()};
 function list(){$('items').replaceChildren(...picks.map((p,i)=>{const d=el('div','item'),m=el('img'),t=el('input'),x=el('button','sq');m.src=p.url;m.alt='';
-  t.type='text';t.id='cap-'+i;t.maxLength=90;t.placeholder='Write a caption';t.setAttribute('aria-label','Caption for photo '+(i+1));t.value=p.caption;t.oninput=()=>{p.caption=t.value;p.auto=false};t.onfocus=()=>{if(p.auto)t.select()};
+  t.type='text';t.id='cap-'+i;t.maxLength=90;t.placeholder='Write a caption';t.setAttribute('aria-label','Caption for photo '+(i+1));t.value=p.caption;t.oninput=()=>p.caption=t.value;
   x.setAttribute('aria-label','Take photo '+(i+1)+' off the list');x.innerHTML='<svg class="ic"><use href="#i-x"/></svg>';x.onclick=()=>{if(busy)return;picks.splice(picks.indexOf(p),1);list()};d.append(m,t,x,ask(p,m));if([...live,...picks.filter(q=>q!==p)].some(q=>apart(q.hash,p.hash)<=ALIKE))d.append(el('p','like','Looks similar to another photo. Keep only the best one.'));return d}));button()}
 function button(){const w=!picks.length?'Post to the wall':picks.some(p=>p.kids===null)?'Answer the children question first':picks.some(p=>p.working)?'Blurring faces…':picks.some(p=>p.kids&&!p.marks.some(m=>m.on))?'Blur the child\'s face first':!$('agree').checked?'Tick the box to post':'';
   $('noKids').hidden=picks.filter(p=>p.kids===null).length<2;$('post').disabled=busy||!!w||!role;$('post').textContent=busy||!w?'Post '+many(picks.length,'photo'):w}
@@ -962,7 +960,7 @@ async function sign(paths){const now=Date.now(),need=paths.filter(p=>!(links[p]?
   if(need.length)try{localStorage.setItem('wall-links',JSON.stringify(links))}catch(x){}
   return Object.fromEntries(paths.map(p=>[p,links[p]?.u]))}
 async function fetchAll(){const rows=ok(await sb.from('photos').select('*').order('created_at',{ascending:false}).limit(1000)),m=await sign(rows.map(p=>p.thumb));
-  live=rows.map((p,i)=>({...p,caption:p.caption||READY[p.album][(rows.length-i)%READY[p.album].length],by:p.posted_by,src:m[p.thumb]||''}))}
+  live=rows.map(p=>({...p,caption:new Date(p.created_at)<OLD&&READY[p.album].includes(p.caption)?'':p.caption,by:p.posted_by,src:m[p.thumb]||''}))}
 async function enter(email){role=email===ADMIN?'admin':'staff';$('state').textContent=role==='admin'?'Logged in as admin':'Logged in as staff';document.body.classList.remove('locked');$('pw').value='';access();
   try{await fetchAll();setWall(all());draw(true);fetchTalk()}catch(x){$('count').textContent='The photos could not be loaded. Check your signal, then refresh the wall.'}}
 function lock(){role='';social=false;notes={};hearts={};if($('box').open)$('box').close();$('state').textContent='For Image Davao employees only';live=[];setWall([]);document.body.classList.add('locked')}
