@@ -719,6 +719,7 @@ dialog{border:0;padding:0;color:inherit;max-width:none;max-height:none}dialog::b
     <div class="kids"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.500 7.500-7.700 9a1 1 0 0 1-.6 0C7.500 20.500 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.500-1.200 6.200-2.700a1.200 1.200 0 0 1 1.600 0C14.500 3.800 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4M12 16h.01"/></svg><p><b>Photos with children or minors</b>By posting photos of children or minors, you give consent for Image Davao staff to see them on this wall. You must be the parent or guardian, or have their permission. If you answer Yes above, faces are blurred before the photo is uploaded. Leave out a child's full name, school and address.<span lang="ceb">Kung mag-post ka og litrato nga naay bata, naghatag ka og pagtugot nga makita kini sa mga staff sa Image Davao. Kinahanglan ikaw ang ginikanan o guardian, o gitugotan ka nila.</span></p></div>
     <label class="agree" for="agree"><input type="checkbox" id="agree"><span>I agree. For any child in these photos, I am the parent or guardian, or I have their permission.<small lang="ceb">Miuyon ko. Ako ang ginikanan o guardian sa bata sa litrato, o gitugotan ko nila.</small></span></label>
     <p id="msg" role="status" class="mt-4 mb-0 font-semibold" style="color:var(--deep)"></p>
+    <button class="btn line w-full mt-3" id="anyway" type="button" hidden></button>
     <button class="btn red w-full mt-4" id="post" disabled>Post to the wall</button>
   </div>
   <div id="done" hidden><p id="doneT" class="text-lg mt-4 mb-6"></p><button class="btn red w-full" id="doneB"><svg class="ic"><use href="#i-ref"/></svg>Refresh the wall</button></div>
@@ -755,7 +756,7 @@ const READY={xmas:['Maayong Pasko sa tanan!','Malipayong Pasko, Image Davao!','P
   party:['Image Davao Christmas party 2026','Lingaw kaayo ang Christmas party!','Usa ka team, usa ka pamilya','Kauban sa trabaho, kauban sa lingaw','Pahiyom, Image Davao!','Maayong Pasko gikan sa team','Good vibes sa Christmas party','Salamat sa usa ka nindot nga party']};
 const ALIKE=24; // up to this, two photos are flagged as look-alikes for a person to decide
 const OLD=new Date('2026-12-23T14:00:00+08:00');
-const SAME=15; // of 64 fingerprint bits; at or under this two photos count as doubles
+const SAME=8; // of 64 fingerprint bits; at or under this two photos count as doubles
 const $=i=>document.getElementById(i), el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const many=(n,w)=>n+' '+w+(n>1?'s':'');
 let sb=null,role='',live=[],wall=[],shown=[],tab='all',picks=[],at=0,busy=false;
@@ -877,14 +878,17 @@ function finger(img){const c=el('canvas');let w=img.naturalWidth||img.width,h=im
 const apart=(a,b)=>{let n=0;for(let i=0;i<64;i++)n+=a[i]!==b[i];return n},near=(a,b)=>apart(a,b)<=SAME;
 const load=u=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=no;i.src=u});
 const jpeg=(c,q)=>new Promise(r=>c.toBlob(r,'image/jpeg',q));
-async function take(files){busy=true;button();$('msg').textContent='Getting your photos ready…';let twice=0,bad=0;
+let held=[];
+async function take(files){busy=true;button();$('msg').textContent='Getting your photos ready…';let twice=0,bad=0;$('anyway').hidden=true;held.forEach(p=>URL.revokeObjectURL(p.url));held=[];
   for(const f of files){const u=URL.createObjectURL(f);try{const i=await load(u),k=Math.min(1,1600/Math.max(i.naturalWidth,i.naturalHeight)),c=el('canvas');
       c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);
-      const hash=finger(c);if([...live.map(p=>p.hash),...picks.map(p=>p.hash)].some(h=>typeof h==='string'&&near(h,hash))){twice++;continue}
+      const hash=finger(c),double=[...live,...picks].some(p=>typeof p.hash==='string'&&near(p.hash,hash));
       const t=el('canvas'),z=Math.min(1,640/Math.min(c.width,c.height),900/Math.max(c.width,c.height));t.width=Math.round(c.width*z);t.height=Math.round(c.height*z);t.getContext('2d').drawImage(c,0,0,t.width,t.height);
       const blob=await jpeg(c,.82),small=await jpeg(t,.76);if(!blob||!small)throw 0;
-      picks.push({key:crypto.randomUUID(),blob,small,hash,w:c.width,h:c.height,caption:'',orig:blob,origSmall:small,kids:null,marks:[],url:URL.createObjectURL(blob)});list()}catch(x){bad++}finally{URL.revokeObjectURL(u)}}
-  busy=false;button();$('msg').textContent=[twice&&many(twice,'double')+' skipped, already on the wall or in your list.',bad&&many(bad,'file')+' could not be opened. Try a JPG or PNG.'].filter(Boolean).join(' ')}
+      (double?held:picks).push({key:crypto.randomUUID(),blob,small,hash,w:c.width,h:c.height,caption:'',orig:blob,origSmall:small,kids:null,marks:[],url:URL.createObjectURL(blob)});if(double)twice++;list()}catch(x){bad++}finally{URL.revokeObjectURL(u)}}
+  busy=false;button();$('msg').textContent=[twice&&(twice>1?twice+' photos look':'This photo looks')+' the same as one already posted or in your list, so '+(twice>1?'they were':'it was')+' left out.',bad&&many(bad,'file')+' could not be opened. Try a JPG or PNG.'].filter(Boolean).join(' ');
+  $('anyway').hidden=!held.length;$('anyway').textContent=held.length>1?'Different photos? Add them anyway':'Different photo? Add it anyway'}
+$('anyway').onclick=()=>{if(busy)return;picks.push(...held);held=[];$('anyway').hidden=true;$('msg').textContent='';list();$('items').scrollIntoView({block:'start'})};
 /* children: every face found is blurred on this device, before anything is uploaded */
 const FACE='https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/';
 let finder,line=Promise.resolve();
@@ -932,7 +936,7 @@ function list(){$('items').replaceChildren(...picks.map((p,i)=>{const d=el('div'
 function button(){const w=!picks.length?'Post to the wall':picks.some(p=>p.kids===null)?'Answer the children question first':picks.some(p=>p.working)?'Blurring faces…':picks.some(p=>p.kids&&!p.marks.some(m=>m.on))?'Blur the child\'s face first':!$('agree').checked?'Tick the box to post':'';
   $('noKids').hidden=picks.filter(p=>p.kids===null).length<2;$('post').disabled=busy||!!w||!role;$('post').textContent=busy||!w?'Post '+many(picks.length,'photo'):w}
 function access(){button();if(!$('add').open||busy)return;$('msg').textContent=''}
-document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{if(busy)return $('add').showModal();$('album').value=b.dataset.add||'xmas';$('form').hidden=false;$('done').hidden=true;$('agree').checked=false;$('add').showModal();access()});
+document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{if(busy)return $('add').showModal();$('album').value=b.dataset.add||'xmas';$('form').hidden=false;$('done').hidden=true;held=[];$('anyway').hidden=true;$('agree').checked=false;$('add').showModal();access()});
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 $('pick').onchange=async e=>{const f=[...e.target.files];e.target.value='';if(f.length&&!busy)await take(f)};
 $('pickL').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('pick').click()}};
